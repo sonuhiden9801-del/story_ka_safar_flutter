@@ -31,6 +31,7 @@ class _StoryScreenState extends State<StoryScreen> {
   int coins = 0;
 bool outOfCoins = false;
 bool isRefilling = false;
+Future<void> _editUid() async { final c=TextEditingController(text:uid); final v=await showDialog<String>(context:context,builder:(d)=>AlertDialog(title:const Text("UID"),content:TextField(controller:c),actions:[TextButton(onPressed:()=>Navigator.pop(d),child:const Text("Cancel")),ElevatedButton(onPressed:()=>Navigator.pop(d,c.text.trim()),child:const Text("Save"))])); if(v!=null&&v.isNotEmpty)setState(()=>uid=v); }
 Future<void> _refillCoins() async {
 if (isRefilling) return;
 setState(() => isRefilling = true);
@@ -125,6 +126,7 @@ try {
       appBar: AppBar(
         title: const Text('Story ka Safar'),
         actions: [
+          IconButton(icon: const Icon(Icons.person), onPressed: _editUid),
           Center(
             child: Padding(
               padding: const EdgeInsets.only(right: 12),
