@@ -114,7 +114,7 @@ try {
     } catch (e) {
       setState(() {
         loading = false;
-        statusMsg = 'Turn error: $e';
+        outOfCoins = coins <= 0 || e.toString().toLowerCase().contains('coin') || e.toString().contains('402'); statusMsg = outOfCoins ? 'Coins खत्म हो गए हैं' : 'Turn error: $e';
       });
     }
   }
