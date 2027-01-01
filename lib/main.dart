@@ -193,9 +193,9 @@ try {
         coins = res.coins;
         chatHistory.add({"role":"assistant","text":story});
         turn = res.nextTurn;
-        await _saveHistory();
         loading = false;
       });
+      await _saveHistory();
     } catch (e) {
       setState(() {
         loading = false;
