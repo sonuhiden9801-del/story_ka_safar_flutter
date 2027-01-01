@@ -29,6 +29,22 @@ class StoryScreen extends StatefulWidget {
 class _StoryScreenState extends State<StoryScreen> {
   final String uid = 'test_user';
   int coins = 0;
+bool outOfCoins = false;
+bool isRefilling = false;
+Future<void> _refillCoins() async {
+if (isRefilling) return;
+setState(() => isRefilling = true);
+try {
+  final u = await StoryApi.addCoins("test_user", 50);
+  if (!mounted) return;
+  setState(() { coins = u; outOfCoins = u <= 0; statusMsg = "50 coins added!"; });
+} catch (e) {
+  if (!mounted) return;
+  setState(() => statusMsg = "Refill error: $e");
+} finally {
+  if (mounted) setState(() => isRefilling = false);
+}
+}
   int turn = 1;
   String story = 'Kahani load ho rahi hai...';
   List<String> choices = const [];
@@ -133,6 +149,7 @@ class _StoryScreenState extends State<StoryScreen> {
             if (loading)
               const Center(child: CircularProgressIndicator())
             else
+              if (outOfCoins || coins <= 0) Card(child: Padding(padding: const EdgeInsets.all(12), child: ElevatedButton(onPressed: isRefilling ? null : _refillCoins, child: Text(isRefilling ? "Adding..." : "50 Coins जोड़ें")))),
               ...choices.map(
                 (c) => Padding(
                   padding: const EdgeInsets.only(bottom: 8),
