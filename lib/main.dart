@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 import 'story_api.dart';
@@ -87,8 +88,10 @@ try {
 }
   int turn = 1;
   String story = 'Kahani load ho rahi hai...';
+  List<Map<String, String>> chatHistory = [];
   List<String> choices = const [];
   List<String> recentChoices = const [];
+        if (chatHistory.isEmpty) { chatHistory.add({'role': 'assistant', 'text': story}); }
   final _msgCtrl = TextEditingController();
   bool loading = true;
   String? lastChoice;
@@ -96,9 +99,39 @@ try {
 
   Future<void> _loadSavedUid() async { final prefs = await SharedPreferences.getInstance(); final saved = prefs.getString('uid')?.trim(); if (saved != null && saved.isNotEmpty) { final u = await StoryApi.getCoins(saved); if (!mounted) return; setState(() { uid = saved; coins = u; outOfCoins = u <= 0; }); } }
   @override
+
+  Future<void> _saveHistory() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('chat_history', jsonEncode(chatHistory));
+  }
+
+  Future<void> _loadHistory() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString('chat_history');
+    if (raw == null || raw.isEmpty) return;
+    final decoded = jsonDecode(raw);
+    if (decoded is List) {
+      final loaded = decoded
+          .whereType<Map>()
+          .map((e) => {
+                'role': (e['role'] ?? 'assistant').toString(),
+                'text': (e['text'] ?? '').toString(),
+              })
+          .toList();
+      if (!mounted) return;
+      setState(() {
+        chatHistory = loaded;
+        if (loaded.isNotEmpty) {
+          story = loaded.last['text'] ?? story;
+        }
+      });
+    }
+  }
+
   void initState() {
     super.initState();
     _loadSavedUid();
+    _loadHistory();
     _initStory();
   }
 
@@ -154,6 +187,8 @@ try {
         _scrollToBottom();
         choices = res.choices.isNotEmpty ? res.choices : const ["Aage badhein"];
         recentChoices = res.recentChoices;
+        chatHistory.add({'role': 'assistant', 'text': story});
+        _saveHistory();
         coins = res.coins;
         turn = res.nextTurn;
         loading = false;
@@ -189,7 +224,31 @@ try {
           children: [
             Text('Turn $turn'),
             const SizedBox(height: 8),
-            Expanded(child: SingleChildScrollView(controller: _scrollCtrl, child: Text(story))),
+            Expanded(
+              child: SingleChildScrollView(
+                controller: _scrollCtrl,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (chatHistory.isEmpty) Text(story),
+                    ...chatHistory.map((m) {
+                      final isUser = m['role'] == 'user';
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: isUser ? const Color(0xFFE8EEF8) : const Color(0xFFF5F5F5),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          (isUser ? "Aap: " : "") + (m['text'] ?? ''),
+                        ),
+                      );
+                    }),
+                  ],
+                ),
+              ),
+            ),
             if (statusMsg != null) ...[
               const SizedBox(height: 8),
               Text(statusMsg!, style: const TextStyle(color: Colors.redAccent)),
