@@ -27,7 +27,7 @@ class StoryScreen extends StatefulWidget {
 }
 
 class _StoryScreenState extends State<StoryScreen> {
-  final String uid = 'test_user';
+  String uid = 'test_user';
   int coins = 0;
 bool outOfCoins = false;
 bool isRefilling = false;
