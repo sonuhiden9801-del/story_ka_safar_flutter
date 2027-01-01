@@ -28,6 +28,10 @@ class StoryTurnResponse {
   bool get isOk => statusCode == 200;}
 
 class StoryApi {
+  static Future<int> addCoins(String uid, int amount) async {
+    final r = await http.post(Uri.parse("https://story-ka-safar-backend-1.onrender.com/wallet/add"), headers: {"Content-Type": "application/json"}, body: jsonEncode({"uid": uid, "amount": amount}));
+    return ((jsonDecode(r.body) as Map)["coins"] as num?)?.toInt() ?? await getCoins(uid);
+  }
   static const String baseUrl =
       'https://story-ka-safar-backend-1.onrender.com';
 
@@ -46,17 +50,6 @@ class StoryApi {
     return (data['coins'] as num?)?.toInt() ?? 0;
   }
 
-  static Future<int> addCoins(String uid, int amount) async {
-    final res = await http
-        .post(
-          Uri.parse('$baseUrl/wallet/add'),
-          headers: {'Content-Type': 'application/json'},
-          body: jsonEncode({'uid': uid, 'amount': amount}),
-        )
-        .timeout(const Duration(seconds: 30));
-    final data = jsonDecode(res.body) as Map<String, dynamic>;
-    return (data['coins'] as num?)?.toInt() ?? 0;
-  }
 
   static Future<StoryTurnResponse> sendTurn({
     required String uid,
