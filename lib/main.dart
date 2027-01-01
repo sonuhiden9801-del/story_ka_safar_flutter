@@ -76,7 +76,6 @@ Future<void> _loadSavedUid() async { final prefs = await SharedPreferences.getIn
       setState(() {
         story = ((starter['title'] ?? '').toString() + "\n\n" + (starter['hook'] ?? starter['story'] ?? '').toString()).toString();
         final rawChoices = (starter['choices'] as List?)?.map((e) => e.toString()).where((e) => e.trim().isNotEmpty).toList() ?? const []; choices = rawChoices.isNotEmpty ? rawChoices : const ["लिफ़ाफ़ा खोलें", "चुप रहें"];
-            const <String>[];
         coins = currentCoins;
         turn = 1;
         recentChoices = const [];
