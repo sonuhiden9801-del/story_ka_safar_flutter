@@ -10,7 +10,6 @@ void main() {
 class StoryKaSafarApp extends StatelessWidget {
   const StoryKaSafarApp({super.key});
 
-  @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Story ka Safar',
@@ -24,7 +23,6 @@ class StoryKaSafarApp extends StatelessWidget {
 class StoryScreen extends StatefulWidget {
   const StoryScreen({super.key});
 
-  @override
   State<StoryScreen> createState() => _StoryScreenState();
 }
 
@@ -91,14 +89,12 @@ try {
   List<Map<String, String>> chatHistory = [];
   List<String> choices = const [];
   List<String> recentChoices = const [];
-        if (chatHistory.isEmpty) { chatHistory.add({'role': 'assistant', 'text': story}); }
   final _msgCtrl = TextEditingController();
   bool loading = true;
   String? lastChoice;
   String? statusMsg;
 
   Future<void> _loadSavedUid() async { final prefs = await SharedPreferences.getInstance(); final saved = prefs.getString('uid')?.trim(); if (saved != null && saved.isNotEmpty) { final u = await StoryApi.getCoins(saved); if (!mounted) return; setState(() { uid = saved; coins = u; outOfCoins = u <= 0; }); } }
-  @override
 
   Future<void> _saveHistory() async {
     final prefs = await SharedPreferences.getInstance();
@@ -187,7 +183,6 @@ try {
         _scrollToBottom();
         choices = res.choices.isNotEmpty ? res.choices : const ["Aage badhein"];
         recentChoices = res.recentChoices;
-        chatHistory.add({'role': 'assistant', 'text': story});
         _saveHistory();
         coins = res.coins;
         turn = res.nextTurn;
@@ -202,7 +197,6 @@ try {
     }
   }
 
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -321,7 +315,6 @@ try {
     _onChoice(t);
   }
 
-  @override
   void dispose() {
     _scrollCtrl.dispose();
     _msgCtrl.dispose();
