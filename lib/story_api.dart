@@ -88,8 +88,8 @@ class StoryApi {
       turn: (data['turn'] as num?)?.toInt() ?? turn,
       nextTurn: (data['next_turn'] as num?)?.toInt() ?? (turn + 1),
       story: (data['story'] ?? data['text'] ?? '').toString(),
-      choices: List<String>.from(rawChoices ?? const []),
-      recentChoices: List<String>.from(rawRecent ?? const []),
+      choices: (rawChoices ?? const []).map((e) => e.toString()).toList(),
+      recentChoices: (rawRecent ?? const []).map((e) => e.toString()).toList(),
       error: data['error']?.toString(),
     );
   }

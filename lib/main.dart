@@ -253,12 +253,6 @@ Future<void> _loadSavedUid() async { final prefs = await SharedPreferences.getIn
 
 
 
-  void _showError(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
 
   void _sendMessage() {
     if (loading) return;
