@@ -164,7 +164,7 @@ Future<void> _loadSavedUid() async { final prefs = await SharedPreferences.getIn
               ...choices.map(
               (c) => ElevatedButton(onPressed: loading ? null : () => _onChoice(c), child: Text(c)),
             ),
-            Row(children:[Expanded(child:TextField(controller:_msgCtrl,enabled:!loading,onSubmitted:(_) => _sendMessage(),decoration:const InputDecoration(hintText:"Hi / kuch likhein..."))),IconButton(icon:const Icon(Icons.send),onPressed:loading?null:_sendMessage)]),
+            Row(children:[Expanded(child:TextField(controller:_msgCtrl,enabled:!loading,onSubmitted:(_) => _sendMessage(),decoration:const InputDecoration(hintText:"Hi / kuch likhein..."))),IconButton(icon:loading?const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.send),onPressed:loading?null:_sendMessage)]),
                 (c) => Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: ElevatedButton(
@@ -177,6 +177,13 @@ Future<void> _loadSavedUid() async { final prefs = await SharedPreferences.getIn
         ),
       ),
     );
+  }
+
+  void _showError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _sendMessage() {
