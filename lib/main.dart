@@ -105,8 +105,8 @@ try {
         return;
       }
       setState(() {
-        story = res.story;
-        choices = res.choices;
+        story = res.story.trim().isNotEmpty ? res.story : "Turn $turn: Story text khali aaya.";
+        choices = res.choices.isNotEmpty ? res.choices : const ["Aage badhein"];
         recentChoices = res.recentChoices;
         coins = res.coins;
         turn = res.nextTurn;
