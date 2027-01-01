@@ -142,6 +142,7 @@ try {
       statusMsg = null;
     });
     try {
+      if (chatHistory.isNotEmpty) return;
       final starter = await StoryApi.getStarter();
       final currentCoins = await StoryApi.getCoins(uid);
       setState(() {
