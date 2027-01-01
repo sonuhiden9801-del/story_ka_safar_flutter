@@ -35,7 +35,7 @@ Future<void> _refillCoins() async {
 if (isRefilling) return;
 setState(() => isRefilling = true);
 try {
-  final u = await StoryApi.addCoins("test_user", 50);
+  final u = await StoryApi.addCoins(uid, 50);
   if (!mounted) return;
   setState(() { coins = u; outOfCoins = u <= 0; statusMsg = "50 coins added!"; });
 } catch (e) {
