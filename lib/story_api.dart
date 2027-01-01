@@ -29,7 +29,7 @@ class StoryTurnResponse {
 
 class StoryApi {
   static const String baseUrl =
-      'https://story-ka-safar-backend-1.onrener.com';
+      'https://story-ka-safar-backend-1.onrender.com';
 
   static Future<Map<String, dynamic>> getStarter() async {
     final res = await http
