@@ -164,7 +164,7 @@ Future<void> _loadSavedUid() async { final prefs = await SharedPreferences.getIn
               ...choices.map(
               (c) => ElevatedButton(onPressed: loading ? null : () => _onChoice(c), child: Text(c)),
             ),
-            Row(children:[Expanded(child:TextField(controller:_msgCtrl,enabled:!loading,onSubmitted:(v){if(v.trim().isNotEmpty)_onChoice(v.trim());},decoration:const InputDecoration(hintText:"Hi / kuch likhein..."))),IconButton(icon:const Icon(Icons.send),onPressed:loading?null:(){final t=_msgCtrl.text.trim();if(t.isNotEmpty){_msgCtrl.clear();_onChoice(t);}})]),
+            Row(children:[Expanded(child:TextField(controller:_msgCtrl,enabled:!loading,onSubmitted:(_) => _sendMessage(),decoration:const InputDecoration(hintText:"Hi / kuch likhein..."))),IconButton(icon:const Icon(Icons.send),onPressed:loading?null:_sendMessage)]),
                 (c) => Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: ElevatedButton(
@@ -177,6 +177,14 @@ Future<void> _loadSavedUid() async { final prefs = await SharedPreferences.getIn
         ),
       ),
     );
+  }
+
+  void _sendMessage() {
+    if (loading) return;
+    final t = _msgCtrl.text.trim();
+    if (t.isEmpty) return;
+    _msgCtrl.clear();
+    _onChoice(t);
   }
 
   @override
