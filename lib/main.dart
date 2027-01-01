@@ -33,7 +33,7 @@ class _StoryScreenState extends State<StoryScreen> {
   int coins = 0;
 bool outOfCoins = false;
 bool isRefilling = false;
-Future<void> _editUid() async { final c=TextEditingController(text:uid); String? v; try { v=await showDialog<String>(context:context,builder:(d)=>AlertDialog(title:const Text("UID"),content:TextField(controller:c),actions:[TextButton(onPressed:()=>Navigator.pop(d),child:const Text("Cancel")),ElevatedButton(onPressed:()=>Navigator.pop(d,c.text.trim()),child:const Text("Save")])); } finally { c.dispose(); } if(v!=null&&v.isNotEmpty){final u=await StoryApi.getCoins(v);if(!mounted)return;final prefs = await SharedPreferences.getInstance(); await prefs.setString('uid', v); setState((){uid=v;coins=u;outOfCoins=u<=0;});} }
+Future<void> _editUid() async { final c=TextEditingController(text:uid); String? v; try { v=await showDialog<String>(context:context,builder:(d)=>AlertDialog(title:const Text("UID"),content:TextField(controller:c),actions:[TextButton(onPressed:()=>Navigator.pop(d),child:const Text("Cancel")),ElevatedButton(onPressed:()=>Navigator.pop(d,c.text.trim()),child:const Text("Save")]))); } finally { c.dispose(); } if(v!=null&&v.isNotEmpty){final u=await StoryApi.getCoins(v);if(!mounted)return;final prefs = await SharedPreferences.getInstance(); await prefs.setString('uid', v); setState((){uid=v;coins=u;outOfCoins=u<=0;});} }
 Future<void> _refillCoins() async {
 if (isRefilling) return;
 setState(() => isRefilling = true);
@@ -162,19 +162,43 @@ Future<void> _loadSavedUid() async { final prefs = await SharedPreferences.getIn
             if (loading)
               const Center(child: CircularProgressIndicator())
             else
-              if (outOfCoins || coins <= 0) Card(child: Padding(padding: const EdgeInsets.all(12), child: ElevatedButton(onPressed: isRefilling ? null : _refillCoins, child: Text(isRefilling ? "Adding..." : "50 Coins जोड़ें")))),
-              ...choices.map(
-              (c) => ElevatedButton(onPressed: loading ? null : () => _onChoice(c), child: Text(c)),
-            ),
-            Row(children:[Expanded(child:TextField(controller:_msgCtrl,enabled:!loading,onSubmitted:(_) => _sendMessage(),decoration:const InputDecoration(hintText:"Hi / kuch likhein..."))),IconButton(icon:loading?const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.send),onPressed:loading?null:_sendMessage)]),
-                (c) => Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: ElevatedButton(
-                    onPressed: () => _onChoice(c),
-                    child: Text(c),
+                if (outOfCoins || coins <= 0)
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: ElevatedButton(
+                        onPressed: isRefilling ? null : _refillCoins,
+                        child: Text(isRefilling ? "Adding..." : "50 Coins जोड़ें"),
+                      ),
+                    ),
+                  ),
+                ...choices.map(
+                  (c) => Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: ElevatedButton(
+                      onPressed: loading ? null : () => _onChoice(c),
+                      child: Text(c),
+                    ),
                   ),
                 ),
-              ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _msgCtrl,
+                        enabled: !loading,
+                        onSubmitted: (_) => _sendMessage(),
+                        decoration: const InputDecoration(hintText: "Hi / kuch likhein..."),
+                      ),
+                    ),
+                    IconButton(
+                      icon: loading
+                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Icon(Icons.send),
+                      onPressed: loading ? null : _sendMessage,
+                    ),
+                  ],
+                ),
           ],
         ),
       ),
