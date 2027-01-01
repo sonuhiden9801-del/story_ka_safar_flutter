@@ -52,10 +52,7 @@ class _StoryScreenState extends State<StoryScreen> {
       final currentCoins = await StoryApi.getCoins(uid);
       setState(() {
         story = ((starter['title'] ?? '').toString() + "\n\n" + (starter['hook'] ?? starter['story'] ?? '').toString()).toString();
-        choices = (starter['choices'] as List?)
-                ?.map((e) => e.toString())
-                .take(2)
-                .toList() ??
+        final rawChoices = (starter['choices'] as List?)?.map((e) => e.toString()).where((e) => e.trim().isNotEmpty).toList() ?? const []; choices = rawChoices.isNotEmpty ? rawChoices : const ["लिफ़ाफ़ा खोलें", "चुप रहें"];
             const <String>[];
         coins = currentCoins;
         turn = 1;
