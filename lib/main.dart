@@ -94,8 +94,8 @@ try {
   String? lastChoice;
   String? statusMsg;
 
+  Future<void> _loadSavedUid() async { final prefs = await SharedPreferences.getInstance(); final saved = prefs.getString('uid')?.trim(); if (saved != null && saved.isNotEmpty) { final u = await StoryApi.getCoins(saved); if (!mounted) return; setState(() { uid = saved; coins = u; outOfCoins = u <= 0; }); } }
   @override
-Future<void> _loadSavedUid() async { final prefs = await SharedPreferences.getInstance(); final saved = prefs.getString('uid')?.trim(); if (saved != null && saved.isNotEmpty) { final u = await StoryApi.getCoins(saved); if (!mounted) return; setState(() { uid = saved; coins = u; outOfCoins = u <= 0; }); } }
   void initState() {
     super.initState();
     _loadSavedUid();
