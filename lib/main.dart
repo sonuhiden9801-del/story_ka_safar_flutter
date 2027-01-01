@@ -32,7 +32,7 @@ class _StoryScreenState extends State<StoryScreen> {
   int coins = 0;
 bool outOfCoins = false;
 bool isRefilling = false;
-Future<void> _editUid() async { final c=TextEditingController(text:uid); final v=await showDialog<String>(context:context,builder:(d)=>AlertDialog(title:const Text("UID"),content:TextField(controller:c),actions:[TextButton(onPressed:()=>Navigator.pop(d),child:const Text("Cancel")),ElevatedButton(onPressed:()=>Navigator.pop(d,c.text.trim()),child:const Text("Save")])); if(v!=null&&v.isNotEmpty){final u=await StoryApi.getCoins(v);if(!mounted)return;final prefs = await SharedPreferences.getInstance(); await prefs.setString('uid', v); setState((){uid=v;coins=u;outOfCoins=u<=0;});} }
+Future<void> _editUid() async { final c=TextEditingController(text:uid); String? v; try { v=await showDialog<String>(context:context,builder:(d)=>AlertDialog(title:const Text("UID"),content:TextField(controller:c),actions:[TextButton(onPressed:()=>Navigator.pop(d),child:const Text("Cancel")),ElevatedButton(onPressed:()=>Navigator.pop(d,c.text.trim()),child:const Text("Save")])); } finally { c.dispose(); } if(v!=null&&v.isNotEmpty){final u=await StoryApi.getCoins(v);if(!mounted)return;final prefs = await SharedPreferences.getInstance(); await prefs.setString('uid', v); setState((){uid=v;coins=u;outOfCoins=u<=0;});} }
 Future<void> _refillCoins() async {
 if (isRefilling) return;
 setState(() => isRefilling = true);
