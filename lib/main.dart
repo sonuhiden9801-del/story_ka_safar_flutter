@@ -52,6 +52,7 @@ try {
   List<String> choices = const [];
   List<String> recentChoices = const [];
   bool loading = true;
+  String? lastChoice;
   String? statusMsg;
 
   @override
@@ -88,11 +89,13 @@ Future<void> _loadSavedUid() async { final prefs = await SharedPreferences.getIn
   }
 
   Future<void> _onChoice(String choice) async {
+    if (loading) return;
     setState(() {
       loading = true;
       statusMsg = null;
     });
     try {
+      lastChoice = choice;
       final res = await StoryApi.sendTurn(
         uid: uid,
         choice: choice,
@@ -119,6 +122,7 @@ Future<void> _loadSavedUid() async { final prefs = await SharedPreferences.getIn
       setState(() {
         loading = false;
         outOfCoins = coins <= 0 || e.toString().toLowerCase().contains('coin') || e.toString().contains('402'); statusMsg = outOfCoins ? 'Coins खत्म हो गए हैं' : 'Turn error: $e';
+        if (mounted && !outOfCoins) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: const Text("Network error"), action: SnackBarAction(label: "Retry", onPressed: () { final c = lastChoice; if (c != null) _onChoice(c); }))); }
       });
     }
   }
