@@ -191,8 +191,9 @@ try {
         choices = res.choices.isNotEmpty ? res.choices : const ["Aage badhein"];
         recentChoices = res.recentChoices;
         coins = res.coins;
+        chatHistory.add({"role":"assistant","text":story});
         turn = res.nextTurn;
-        _saveHistory();
+        await _saveHistory();
         loading = false;
       });
     } catch (e) {
