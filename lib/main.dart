@@ -1,0 +1,153 @@
+import 'package:flutter/material.dart';
+import 'story_api.dart';
+
+void main() {
+  runApp(const StoryKaSafarApp());
+}
+
+class StoryKaSafarApp extends StatelessWidget {
+  const StoryKaSafarApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Story ka Safar',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
+      home: const StoryScreen(),
+    );
+  }
+}
+
+class StoryScreen extends StatefulWidget {
+  const StoryScreen({super.key});
+
+  @override
+  State<StoryScreen> createState() => _StoryScreenState();
+}
+
+class _StoryScreenState extends State<StoryScreen> {
+  final String uid = 'test_user';
+  int coins = 0;
+  int turn = 1;
+  String story = 'Kahani load ho rahi hai...';
+  List<String> choices = const [];
+  List<String> recentChoices = const [];
+  bool loading = true;
+  String? statusMsg;
+
+  @override
+  void initState() {
+    super.initState();
+    _initStory();
+  }
+
+  Future<void> _initStory() async {
+    setState(() {
+      loading = true;
+      statusMsg = null;
+    });
+    try {
+      final starter = await StoryApi.getStarter();
+      final currentCoins = await StoryApi.getCoins(uid);
+      setState(() {
+        story = (starter['story'] ?? starter['text'] ?? 'Shuruat').toString();
+        choices = (starter['choices'] as List?)
+                ?.map((e) => e.toString())
+                .take(2)
+                .toList() ??
+            const <String>[];
+        coins = currentCoins;
+        turn = 1;
+        recentChoices = const [];
+        loading = false;
+      });
+    } catch (e) {
+      setState(() {
+        loading = false;
+        statusMsg = 'Load error: $e';
+      });
+    }
+  }
+
+  Future<void> _onChoice(String choice) async {
+    setState(() {
+      loading = true;
+      statusMsg = null;
+    });
+    try {
+      final res = await StoryApi.sendTurn(
+        uid: uid,
+        choice: choice,
+        turn: turn,
+        recentChoices: recentChoices,
+      );
+      if (res.isInsufficientCoins) {
+        setState(() {
+          loading = false;
+          coins = res.coins;
+          statusMsg = 'Coins khatam ho gaye hain.';
+        });
+        return;
+      }
+      setState(() {
+        story = res.story;
+        choices = res.choices;
+        recentChoices = res.recentChoices;
+        coins = res.coins;
+        turn = res.nextTurn;
+        loading = false;
+      });
+    } catch (e) {
+      setState(() {
+        loading = false;
+        statusMsg = 'Turn error: $e';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Story ka Safar'),
+        actions: [
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: Chip(label: Text('Coins: $coins')),
+            ),
+          ),
+        ],
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Turn $turn'),
+            const SizedBox(height: 8),
+            Expanded(child: SingleChildScrollView(child: Text(story))),
+            if (statusMsg != null) ...[
+              const SizedBox(height: 8),
+              Text(statusMsg!, style: const TextStyle(color: Colors.redAccent)),
+            ],
+            const SizedBox(height: 12),
+            if (loading)
+              const Center(child: CircularProgressIndicator())
+            else
+              ...choices.map(
+                (c) => Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: ElevatedButton(
+                    onPressed: () => _onChoice(c),
+                    child: Text(c),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
