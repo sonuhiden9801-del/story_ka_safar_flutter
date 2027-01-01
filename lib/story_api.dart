@@ -47,7 +47,7 @@ class StoryApi {
   }
 
   static Future<int> addCoins(String uid, int amount) async {
-    fial res = await http
+    final res = await http
         .post(
           Uri.parse('$baseUrl/wallet/add'),
           headers: {'Content-Type': 'application/json'},
@@ -78,12 +78,12 @@ class StoryApi {
         .timeout(const Duration(seconds: 60));
 
     final data = jsonDecode(res.body) as Map<String, dynamic>;
-    final rawChoices = (data['choices') as List?)
+    final rawChoices = (data['choices'] as List?)
             ?.map((e) => e.toString())
             .take(2)
             .toList() ??
         const <String>[];
-    final rawRecent = (data['recent_choices']) as List?)
+    final rawRecent = (data['recent_choices'] as List?)
             ?.map((e) => e.toString())
             .toList() ??
         recentChoices;
