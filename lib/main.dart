@@ -32,7 +32,7 @@ class _StoryScreenState extends State<StoryScreen> {
   int coins = 0;
 bool outOfCoins = false;
 bool isRefilling = false;
-Future<void> _editUid() async { final c=TextEditingController(text:uid); final v=await showDialog<String>(context:context,builder:(d)=>AlertDialog(title:const Text("UID"),content:TextField(controller:c),actions:[TextButton(onPressed:()=>Navigator.pop(d),child:const Text("Cancel")),ElevatedButton(onPressed:()=>Navigator.pop(d,c.text.trim()),child:const Text("Save"))])); if(v!=null&&v.isNotEmpty){final u=await StoryApi.getCoins(v);if(!mounted)return;final prefs = await SharedPreferences.getInstance(); await prefs.setString('uid', v); setState((){uid=v;coins=u;outOfCoins=u<=0;});} }
+Future<void> _editUid() async { final c=TextEditingController(text:uid); final v=await showDialog<String>(context:context,builder:(d)=>AlertDialog(title:const Text("UID"),content:TextField(controller:c),actions:[TextButton(onPressed:()=>Navigator.pop(d),child:const Text("Cancel")),ElevatedButton(onPressed:()=>Navigator.pop(d,c.text.trim()),child:const Text("Save")])); if(v!=null&&v.isNotEmpty){final u=await StoryApi.getCoins(v);if(!mounted)return;final prefs = await SharedPreferences.getInstance(); await prefs.setString('uid', v); setState((){uid=v;coins=u;outOfCoins=u<=0;});} }
 Future<void> _refillCoins() async {
 if (isRefilling) return;
 setState(() => isRefilling = true);
@@ -51,6 +51,7 @@ try {
   String story = 'Kahani load ho rahi hai...';
   List<String> choices = const [];
   List<String> recentChoices = const [];
+  final _msgCtrl = TextEditingController();
   bool loading = true;
   String? lastChoice;
   String? statusMsg;
@@ -96,6 +97,7 @@ Future<void> _loadSavedUid() async { final prefs = await SharedPreferences.getIn
     });
     try {
       lastChoice = choice;
+      if (choice.trim().isEmpty) return;
       final res = await StoryApi.sendTurn(
         uid: uid,
         choice: choice,
@@ -160,6 +162,9 @@ Future<void> _loadSavedUid() async { final prefs = await SharedPreferences.getIn
             else
               if (outOfCoins || coins <= 0) Card(child: Padding(padding: const EdgeInsets.all(12), child: ElevatedButton(onPressed: isRefilling ? null : _refillCoins, child: Text(isRefilling ? "Adding..." : "50 Coins जोड़ें")))),
               ...choices.map(
+              (c) => ElevatedButton(onPressed: loading ? null : () => _onChoice(c), child: Text(c)),
+            ),
+            Row(children:[Expanded(child:TextField(controller:_msgCtrl,enabled:!loading,onSubmitted:(v){if(v.trim().isNotEmpty)_onChoice(v.trim());},decoration:const InputDecoration(hintText:"Hi / kuch likhein..."))),IconButton(icon:const Icon(Icons.send),onPressed:loading?null:(){final t=_msgCtrl.text.trim();if(t.isNotEmpty){_msgCtrl.clear();_onChoice(t);}})]),
                 (c) => Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: ElevatedButton(
