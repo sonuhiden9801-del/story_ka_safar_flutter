@@ -188,9 +188,9 @@ try {
         _scrollToBottom();
         choices = res.choices.isNotEmpty ? res.choices : const ["Aage badhein"];
         recentChoices = res.recentChoices;
-        _saveHistory();
         coins = res.coins;
         turn = res.nextTurn;
+        _saveHistory();
         loading = false;
       });
     } catch (e) {
