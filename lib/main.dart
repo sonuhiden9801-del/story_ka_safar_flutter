@@ -28,6 +28,7 @@ class StoryScreen extends StatefulWidget {
 }
 
 class _StoryScreenState extends State<StoryScreen> {
+  final ScrollController _scrollCtrl = ScrollController();
   String uid = 'test_user';
   int coins = 0;
 bool outOfCoins = false;
@@ -114,6 +115,7 @@ Future<void> _loadSavedUid() async { final prefs = await SharedPreferences.getIn
       }
       setState(() {
         story = res.story.trim().isNotEmpty ? res.story : "Turn $turn: Story text khali aaya.";
+        _scrollToBottom();
         choices = res.choices.isNotEmpty ? res.choices : const ["Aage badhein"];
         recentChoices = res.recentChoices;
         coins = res.coins;
@@ -151,7 +153,7 @@ Future<void> _loadSavedUid() async { final prefs = await SharedPreferences.getIn
           children: [
             Text('Turn $turn'),
             const SizedBox(height: 8),
-            Expanded(child: SingleChildScrollView(child: Text(story))),
+            Expanded(child: SingleChildScrollView(controller: _scrollCtrl, child: Text(story))),
             if (statusMsg != null) ...[
               const SizedBox(height: 8),
               Text(statusMsg!, style: const TextStyle(color: Colors.redAccent)),
@@ -178,6 +180,18 @@ Future<void> _loadSavedUid() async { final prefs = await SharedPreferences.getIn
       ),
     );
   }
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_scrollCtrl.hasClients) return;
+      _scrollCtrl.animateTo(
+        _scrollCtrl.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+
 
   void _showError(String message) {
     if (!mounted) return;
@@ -196,6 +210,7 @@ Future<void> _loadSavedUid() async { final prefs = await SharedPreferences.getIn
 
   @override
   void dispose() {
+    _scrollCtrl.dispose();
     _msgCtrl.dispose();
     super.dispose();
   }
