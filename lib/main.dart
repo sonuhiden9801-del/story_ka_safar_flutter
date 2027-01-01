@@ -99,6 +99,7 @@ try {
   Future<void> _saveHistory() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('chat_history', jsonEncode(chatHistory));
+    await prefs.setInt('saved_turn', turn);
   }
 
   Future<void> _loadHistory() async {
@@ -115,8 +116,12 @@ try {
               })
           .toList();
       if (!mounted) return;
+      final savedTurn = prefs.getInt('saved_turn');
       setState(() {
         chatHistory = loaded;
+        if (savedTurn != null && savedTurn > 0) {
+          turn = savedTurn;
+        }
         if (loaded.isNotEmpty) {
           story = loaded.last['text'] ?? story;
         }
