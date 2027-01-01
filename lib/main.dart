@@ -178,4 +178,10 @@ Future<void> _loadSavedUid() async { final prefs = await SharedPreferences.getIn
       ),
     );
   }
+
+  @override
+  void dispose() {
+    _msgCtrl.dispose();
+    super.dispose();
+  }
 }
