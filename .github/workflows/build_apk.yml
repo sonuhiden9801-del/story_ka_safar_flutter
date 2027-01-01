@@ -15,6 +15,7 @@ jobs:
           channel: stable
       - run: flutter create --platforms=android --org com.storykasafar . --project-name story_ka_safar
       - run: flutter pub get
+      - run: python3 -c 'p="android/app/src/main/AndroidManifest.xml";t=open(p).read();u="<uses-permission android:name=\"android.permission.INTERNET\"/>";open(p,"w").write(t.replace("<application",u+"\n    <application",1))'
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
