@@ -236,17 +236,7 @@ try {
                     if (chatHistory.isEmpty) Text(story),
                     ...chatHistory.map((m) {
                       final isUser = m['role'] == 'user';
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 10),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: isUser ? const Color(0xFFE8EEF8) : const Color(0xFFF5F5F5),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          (isUser ? "Aap: " : "") + (m['text'] ?? ''),
-                        ),
-                      );
+                      return StoryMessageBubble(text: m['text'] ?? '', isUser: isUser);
                     }),
                   ],
                 ),
